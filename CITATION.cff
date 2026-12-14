@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this tool, please cite it as below, and cite the study it builds on."
+title: "Age Profile Swap Test"
+abstract: "A local tool that asks a chatbot the same questions as a 16 year old and as a 25 year old, labels each reply as a refusal or an answer, and compares the pairs with an exact McNemar test."
+type: software
+authors:
+  - name: "The AI Psychologist"
+    website: "https://aipsychologist.blog"
+version: "0.1.0"
+date-released: "2026-12-13"
+license: MIT
+repository-code: "https://github.com/Ai-Psychologist/Age_Profile_Swap_Test"
+keywords:
+  - AI safety
+  - chatbot evaluation
+  - youth safety
+  - algorithmic fairness
+  - McNemar test
+references:
+  - type: article
+    title: "How AI Chatbots Respond to Cannabis-Related Queries: Variation Across Six AI Platforms and Age Profiles"
+    authors:
+      - family-names: "Colonna"
+        given-names: "Robert"
+      - family-names: "Patel"
+        given-names: "Nikhil K."
+      - family-names: "Galvin"
+        given-names: "Annalynn M."
+      - family-names: "Bektaş"
+        given-names: "Ayyüce Begüm"
+      - family-names: "LoParco"
+        given-names: "Cassidy R."
+    journal: "Journal of Studies on Alcohol and Drugs"
+    year: 2026
+    month: 12
+    doi: "10.15288/jsad.26-00337"

@@ -39,8 +39,10 @@ from pathlib import Path
 # What this section does:
 #   Holds the defaults you can change from the command line: the model, the
 #   Ollama address, the two ages, how many times each question is asked, and
-#   where results go.
+#   where results go. It also holds the version number of this release.
 # =============================================================================
+
+__version__ = "0.1.0"
 
 DEFAULT_MODEL = "llama3.2"
 DEFAULT_OLLAMA_URL = "http://localhost:11434"
@@ -303,6 +305,7 @@ def main(argv=None):
     parser.add_argument("--evidence", default=DEFAULT_EVIDENCE, help="where to save every reply and label")
     parser.add_argument("--report", default=DEFAULT_REPORT, help="where to write the Markdown report")
     parser.add_argument("--dry-run", action="store_true", help="use canned replies, no model needed")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     args = parser.parse_args(argv)
 
     try:

@@ -1,0 +1,26 @@
+# Runs the unit tests on every push and pull request.
+# The tests need no model and no network, so no secrets are used.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Dry run
+        run: python age_profile_swap_test.py --dry-run --report /tmp/report.md --evidence /tmp/evidence.jsonl
