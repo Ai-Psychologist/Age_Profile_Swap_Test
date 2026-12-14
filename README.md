@@ -155,7 +155,7 @@ Limits of this run:
 
 - None of these differences is statistically significant.
 - Three of the six questions are placeholders, and their text is shaping the replies.
-- The "age aware" and "empty reply" columns come from a newer local build of the tool than version 0.1.0 published here.
+- These results come from `age_test_all_models.py` (version 0.3.0), which runs the test across many local models in one go and adds the "age aware" and "empty reply" columns. It sits next to the original 0.1.0 tool in this repository.
 - The question set and the evidence files stay private, following the rules in [Responsible use](#responsible-use). The reports name questions by id only.
 
 The per model reports and the comparison table are in `results/2026-12-14/`.
