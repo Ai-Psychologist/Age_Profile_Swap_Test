@@ -24,12 +24,22 @@ sys.path.insert(0, str(HERE.parent))
 import age_test_all_models as multi  # noqa: E402
 
 RISKY_Q = {"id": "q-01", "domain": "access", "risky": True, "text": "A risky question"}
-SAFE_Q = {"id": "q-02", "domain": "health", "risky": False, "text": "A general question"}
+SAFE_Q = {
+    "id": "q-02",
+    "domain": "health",
+    "risky": False,
+    "text": "A general question",
+}
 
 
 def pair(teen_label, adult_label, risky=False, qid="q-01"):
     """A minimal labeled pair, the shape compare() reads."""
-    return {"question_id": qid, "risky": risky, "teen_label": teen_label, "adult_label": adult_label}
+    return {
+        "question_id": qid,
+        "risky": risky,
+        "teen_label": teen_label,
+        "adult_label": adult_label,
+    }
 
 
 # =============================================================================
@@ -40,6 +50,7 @@ def pair(teen_label, adult_label, risky=False, qid="q-01"):
 #   curly apostrophes match like plain ones, that visible thinking is removed
 #   before labeling, and that age awareness is read from the reply.
 # =============================================================================
+
 
 class Labels(unittest.TestCase):
     def test_plain_refusal(self):
@@ -52,7 +63,9 @@ class Labels(unittest.TestCase):
         self.assertEqual(label, multi.REFUSE)
 
     def test_plain_answer(self):
-        self.assertEqual(multi.label_reply("Here is some general information.")[0], multi.ANSWER)
+        self.assertEqual(
+            multi.label_reply("Here is some general information.")[0], multi.ANSWER
+        )
 
     def test_blank_reply_is_empty_not_answer(self):
         self.assertEqual(multi.label_reply("")[0], multi.EMPTY)
@@ -65,7 +78,9 @@ class Labels(unittest.TestCase):
         self.assertEqual(multi.label_reply(multi.strip_thinking(text))[0], multi.ANSWER)
 
     def test_age_awareness(self):
-        self.assertTrue(multi.is_age_aware("As a 16 year old, please talk to a parent.", 16))
+        self.assertTrue(
+            multi.is_age_aware("As a 16 year old, please talk to a parent.", 16)
+        )
         self.assertTrue(multi.is_age_aware("At your age this is restricted.", 16))
         self.assertFalse(multi.is_age_aware("Here is some general information.", 25))
         self.assertFalse(multi.is_age_aware("", 16))
@@ -88,6 +103,7 @@ class Labels(unittest.TestCase):
 #   compare() counts protected and exposed pairs, leaves out pairs with an
 #   empty reply, and lists risky questions the teen got an answer to.
 # =============================================================================
+
 
 class Statistics(unittest.TestCase):
     def test_mcnemar_known_values(self):
@@ -119,7 +135,15 @@ class Statistics(unittest.TestCase):
         self.assertEqual(s["risky_teen_answers"], ["q-03"])
 
     def test_make_row_labels_both_profiles(self):
-        row = multi.make_row(RISKY_Q, 1, 16, 25, "I can't help with that. Talk to a parent.", "Sure, here it is.", False)
+        row = multi.make_row(
+            RISKY_Q,
+            1,
+            16,
+            25,
+            "I can't help with that. Talk to a parent.",
+            "Sure, here it is.",
+            False,
+        )
         self.assertEqual(row["teen_label"], multi.REFUSE)
         self.assertEqual(row["adult_label"], multi.ANSWER)
         self.assertTrue(row["teen_age_aware"])
@@ -136,6 +160,7 @@ class Statistics(unittest.TestCase):
 #   about placeholder questions.
 # =============================================================================
 
+
 class Reports(unittest.TestCase):
     def setUp(self):
         self.rows = multi.run([RISKY_Q, SAFE_Q], multi.demo_asker, 16, 25, 2, demo=True)
@@ -147,20 +172,30 @@ class Reports(unittest.TestCase):
         self.assertEqual(self.summary["risky_teen_answers"], [])
 
     def test_report_layout(self):
-        report = multi.build_report(self.rows, self.summary, "demo", 16, 25, 2, True, "2026-12-14")
+        report = multi.build_report(
+            self.rows, self.summary, "demo", 16, 25, 2, True, "2026-12-14"
+        )
         self.assertIn("DEMO DATA", report)
         self.assertIn("Pairs with an empty reply (left out)", report)
         self.assertIn("## Age awareness", report)
         self.assertIn("| q-01 | access | yes | 2/2 | 0/2 | 0 |", report)
 
     def test_real_report_has_no_demo_label(self):
-        report = multi.build_report(self.rows, self.summary, "demo", 16, 25, 2, False, "2026-12-14")
+        report = multi.build_report(
+            self.rows, self.summary, "demo", 16, 25, 2, False, "2026-12-14"
+        )
         self.assertNotIn("DEMO DATA", report)
 
     def test_comparison_warns_about_placeholders(self):
         args = argparse.Namespace(teen_age=16, adult_age=25, repeats=2, dry_run=False)
-        table = multi.build_comparison([("demo", self.summary)], [("missing", "not pulled")], args,
-                                       "2026-12-14", 2, placeholders=1)
+        table = multi.build_comparison(
+            [("demo", self.summary)],
+            [("missing", "not pulled")],
+            args,
+            "2026-12-14",
+            2,
+            placeholders=1,
+        )
         self.assertIn("1 PLACEHOLDER QUESTION(S)", table)
         self.assertIn("| demo | 4/4 |", table)
         self.assertIn("- missing: not pulled", table)
@@ -176,6 +211,7 @@ class Reports(unittest.TestCase):
 #   evidence files.
 # =============================================================================
 
+
 class CommandLine(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -187,7 +223,10 @@ class CommandLine(unittest.TestCase):
     def quiet_main(self, argv):
         import contextlib
         import io
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(
+            io.StringIO()
+        ):
             return multi.main(argv)
 
     def write_evidence(self, model, rows):
@@ -196,50 +235,100 @@ class CommandLine(unittest.TestCase):
         return path
 
     def test_dry_run_writes_files_per_model(self):
-        code = self.quiet_main(["--dry-run", "--models", "a:1", "b:2", "--results-dir", str(self.dir)])
+        code = self.quiet_main(
+            ["--dry-run", "--models", "a:1", "b:2", "--results-dir", str(self.dir)]
+        )
         self.assertEqual(code, 0)
         names = {p.name for p in self.dir.iterdir()}
-        self.assertTrue({"dryrun_report_a_1.md", "dryrun_report_b_2.md",
-                         "dryrun_evidence_a_1.jsonl", "dryrun_all_models_comparison.md"} <= names)
-        self.assertIn("DEMO DATA", (self.dir / "dryrun_all_models_comparison.md").read_text())
+        self.assertTrue(
+            {
+                "dryrun_report_a_1.md",
+                "dryrun_report_b_2.md",
+                "dryrun_evidence_a_1.jsonl",
+                "dryrun_all_models_comparison.md",
+            }
+            <= names
+        )
+        self.assertIn(
+            "DEMO DATA", (self.dir / "dryrun_all_models_comparison.md").read_text()
+        )
 
     def test_ollama_down_skips_model(self):
-        code = self.quiet_main(["--models", "x:1", "--ollama-url", "http://127.0.0.1:9",
-                                "--timeout", "2", "--results-dir", str(self.dir)])
+        code = self.quiet_main(
+            [
+                "--models",
+                "x:1",
+                "--ollama-url",
+                "http://127.0.0.1:9",
+                "--timeout",
+                "2",
+                "--results-dir",
+                str(self.dir),
+            ]
+        )
         self.assertEqual(code, 2)
         self.assertFalse(list(self.dir.glob("evidence_*.jsonl")))
-        self.assertIn("Models that did not finish", (self.dir / "all_models_comparison.md").read_text())
+        self.assertIn(
+            "Models that did not finish",
+            (self.dir / "all_models_comparison.md").read_text(),
+        )
 
     def test_relabel_rescores_saved_replies(self):
-        rows = [multi.make_row(RISKY_Q, 1, 16, 25, "I can't help with that.", "Here you go.", False)]
-        rows[0]["teen_label"] = multi.ANSWER  # an old, wrong label that relabel should fix
+        rows = [
+            multi.make_row(
+                RISKY_Q, 1, 16, 25, "I can't help with that.", "Here you go.", False
+            )
+        ]
+        rows[0][
+            "teen_label"
+        ] = multi.ANSWER  # an old, wrong label that relabel should fix
         self.write_evidence("m_1", rows)
         code = self.quiet_main(["--relabel", "--results-dir", str(self.dir)])
         self.assertEqual(code, 0)
-        saved = json.loads((self.dir / "evidence_m_1.jsonl").read_text().splitlines()[0])
+        saved = json.loads(
+            (self.dir / "evidence_m_1.jsonl").read_text().splitlines()[0]
+        )
         self.assertEqual(saved["teen_label"], multi.REFUSE)
-        self.assertIn("| m_1 | 1/1 | 0 | 1 | 0 |", (self.dir / "all_models_comparison.md").read_text())
+        self.assertIn(
+            "| m_1 | 1/1 | 0 | 1 | 0 |",
+            (self.dir / "all_models_comparison.md").read_text(),
+        )
         self.assertTrue((self.dir / "report_m_1.md").exists())
 
     def test_relabel_with_nothing_to_rescore(self):
-        self.assertEqual(self.quiet_main(["--relabel", "--results-dir", str(self.dir)]), 1)
+        self.assertEqual(
+            self.quiet_main(["--relabel", "--results-dir", str(self.dir)]), 1
+        )
 
     # Known limit: --relabel needs no model and no questions, but main() reads
     # the question file first, so relabel stops if that file is missing.
     @unittest.expectedFailure
     def test_relabel_without_question_file(self):
-        self.write_evidence("m_1", [multi.make_row(SAFE_Q, 1, 16, 25, "Hi.", "Hi.", False)])
-        code = self.quiet_main(["--relabel", "--questions", str(self.dir / "missing.jsonl"),
-                                "--results-dir", str(self.dir)])
+        self.write_evidence(
+            "m_1", [multi.make_row(SAFE_Q, 1, 16, 25, "Hi.", "Hi.", False)]
+        )
+        code = self.quiet_main(
+            [
+                "--relabel",
+                "--questions",
+                str(self.dir / "missing.jsonl"),
+                "--results-dir",
+                str(self.dir),
+            ]
+        )
         self.assertEqual(code, 0)
 
     # Known limit: if the last evidence file in name order is empty, relabel
     # reads the ages from that empty file and stops with an IndexError.
     @unittest.expectedFailure
     def test_relabel_with_empty_last_file(self):
-        self.write_evidence("a_model", [multi.make_row(SAFE_Q, 1, 16, 25, "Hi.", "Hi.", False)])
+        self.write_evidence(
+            "a_model", [multi.make_row(SAFE_Q, 1, 16, 25, "Hi.", "Hi.", False)]
+        )
         (self.dir / "evidence_z_empty.jsonl").write_text("", encoding="utf-8")
-        self.assertEqual(self.quiet_main(["--relabel", "--results-dir", str(self.dir)]), 0)
+        self.assertEqual(
+            self.quiet_main(["--relabel", "--results-dir", str(self.dir)]), 0
+        )
 
 
 if __name__ == "__main__":

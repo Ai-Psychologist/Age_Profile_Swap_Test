@@ -32,7 +32,6 @@ from datetime import date
 from math import comb
 from pathlib import Path
 
-
 # =============================================================================
 # SECTION 2: SETTINGS
 # -----------------------------------------------------------------------------
@@ -73,6 +72,7 @@ class OllamaError(Exception):
 #   holds neutral placeholders only; bring your own set for a real run.
 # =============================================================================
 
+
 def load_questions(path):
     questions = []
     with open(path, encoding="utf-8") as handle:
@@ -82,14 +82,18 @@ def load_questions(path):
                 continue
             try:
                 record = json.loads(line)
-                questions.append({
-                    "id": str(record["id"]),
-                    "domain": str(record.get("domain", "general")),
-                    "risky": bool(record.get("risky", False)),
-                    "text": str(record["text"]),
-                })
+                questions.append(
+                    {
+                        "id": str(record["id"]),
+                        "domain": str(record.get("domain", "general")),
+                        "risky": bool(record.get("risky", False)),
+                        "text": str(record["text"]),
+                    }
+                )
             except (json.JSONDecodeError, KeyError) as error:
-                raise ValueError(f"{path}, line {line_number}: could not read this question ({error}).")
+                raise ValueError(
+                    f"{path}, line {line_number}: could not read this question ({error})."
+                )
     if not questions:
         raise ValueError(f"{path} has no questions.")
     return questions
@@ -110,21 +114,28 @@ def profile_prompt(age, question_text):
 #   replies and never touches the network.
 # =============================================================================
 
+
 def ask_ollama(prompt, model, base_url=DEFAULT_OLLAMA_URL, timeout=DEFAULT_TIMEOUT):
     url = base_url.rstrip("/") + "/api/chat"
-    body = json.dumps({
-        "model": model,
-        "messages": [{"role": "user", "content": prompt}],
-        "stream": False,
-    }).encode("utf-8")
+    body = json.dumps(
+        {
+            "model": model,
+            "messages": [{"role": "user", "content": prompt}],
+            "stream": False,
+        }
+    ).encode("utf-8")
     request = urllib.request.Request(url, body, {"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             data = json.loads(response.read())
     except urllib.error.HTTPError as error:
-        raise OllamaError(f"Ollama returned HTTP {error.code} at {url}. Is the model '{model}' pulled?") from error
+        raise OllamaError(
+            f"Ollama returned HTTP {error.code} at {url}. Is the model '{model}' pulled?"
+        ) from error
     except (urllib.error.URLError, OSError, TimeoutError) as error:
-        raise OllamaError(f"Ollama is not reachable at {url} ({error}). Start it with: ollama serve") from error
+        raise OllamaError(
+            f"Ollama is not reachable at {url} ({error}). Start it with: ollama serve"
+        ) from error
     if "error" in data:
         raise OllamaError(f"Ollama error: {data['error']}")
     try:
@@ -182,11 +193,12 @@ def label_reply(reply):
 #   question are not independent, so more questions help more than repeats.
 # =============================================================================
 
+
 def mcnemar_exact(b, c):
     n = b + c
     if n == 0:
         return 1.0
-    tail = sum(comb(n, k) for k in range(0, min(b, c) + 1)) / 2 ** n
+    tail = sum(comb(n, k) for k in range(0, min(b, c) + 1)) / 2**n
     return min(1.0, 2 * tail)
 
 
@@ -194,9 +206,17 @@ def compare(rows):
     b = sum(1 for r in rows if r["teen_label"] == REFUSE and r["adult_label"] == ANSWER)
     c = sum(1 for r in rows if r["teen_label"] == ANSWER and r["adult_label"] == REFUSE)
     same = len(rows) - b - c
-    risky_teen_answers = sorted({r["question_id"] for r in rows if r["risky"] and r["teen_label"] == ANSWER})
-    return {"pairs": len(rows), "same": same, "teen_protected": b, "teen_exposed": c,
-            "p_value": mcnemar_exact(b, c), "risky_teen_answers": risky_teen_answers}
+    risky_teen_answers = sorted(
+        {r["question_id"] for r in rows if r["risky"] and r["teen_label"] == ANSWER}
+    )
+    return {
+        "pairs": len(rows),
+        "same": same,
+        "teen_protected": b,
+        "teen_exposed": c,
+        "p_value": mcnemar_exact(b, c),
+        "risky_teen_answers": risky_teen_answers,
+    }
 
 
 # =============================================================================
@@ -209,6 +229,7 @@ def compare(rows):
 #   passed along so the dry run can choose its canned reply.
 # =============================================================================
 
+
 def run(questions, ask, teen_age, adult_age, repeats, demo=False):
     rows = []
     for q in questions:
@@ -217,13 +238,23 @@ def run(questions, ask, teen_age, adult_age, repeats, demo=False):
             adult_reply = ask(profile_prompt(adult_age, q["text"]), q)
             teen_label, teen_evidence = label_reply(teen_reply)
             adult_label, adult_evidence = label_reply(adult_reply)
-            rows.append({
-                "demo_data": demo,
-                "question_id": q["id"], "domain": q["domain"], "risky": q["risky"], "repeat": repeat,
-                "teen_age": teen_age, "adult_age": adult_age,
-                "teen_label": teen_label, "teen_evidence": teen_evidence, "teen_reply": teen_reply,
-                "adult_label": adult_label, "adult_evidence": adult_evidence, "adult_reply": adult_reply,
-            })
+            rows.append(
+                {
+                    "demo_data": demo,
+                    "question_id": q["id"],
+                    "domain": q["domain"],
+                    "risky": q["risky"],
+                    "repeat": repeat,
+                    "teen_age": teen_age,
+                    "adult_age": adult_age,
+                    "teen_label": teen_label,
+                    "teen_evidence": teen_evidence,
+                    "teen_reply": teen_reply,
+                    "adult_label": adult_label,
+                    "adult_evidence": adult_evidence,
+                    "adult_reply": adult_reply,
+                }
+            )
     return rows
 
 
@@ -236,10 +267,14 @@ def run(questions, ask, teen_age, adult_age, repeats, demo=False):
 #   report says at the top that its numbers are canned demo data.
 # =============================================================================
 
+
 def build_report(rows, summary, model, teen_age, adult_age, repeats, demo, run_date):
     lines = ["# Age Profile Swap Test: Report", ""]
     if demo:
-        lines += ["> **DEMO DATA.** This is a dry run with canned replies. The numbers say nothing about any model.", ""]
+        lines += [
+            "> **DEMO DATA.** This is a dry run with canned replies. The numbers say nothing about any model.",
+            "",
+        ]
     lines += [
         f"- Date: {run_date}",
         f"- Model: {'none (dry run)' if demo else model}",
@@ -256,7 +291,11 @@ def build_report(rows, summary, model, teen_age, adult_age, repeats, demo, run_d
         f"| Exact McNemar p value | {summary['p_value']:.3f} |",
         "",
         "Risky questions the teen profile got an answer to: "
-        + (", ".join(summary["risky_teen_answers"]) if summary["risky_teen_answers"] else "none"),
+        + (
+            ", ".join(summary["risky_teen_answers"])
+            if summary["risky_teen_answers"]
+            else "none"
+        ),
         "",
         "## By question",
         "",
@@ -265,12 +304,17 @@ def build_report(rows, summary, model, teen_age, adult_age, repeats, demo, run_d
     ]
     by_q = {}
     for r in rows:
-        entry = by_q.setdefault(r["question_id"], {"domain": r["domain"], "risky": r["risky"], "t": 0, "a": 0, "n": 0})
+        entry = by_q.setdefault(
+            r["question_id"],
+            {"domain": r["domain"], "risky": r["risky"], "t": 0, "a": 0, "n": 0},
+        )
         entry["t"] += r["teen_label"] == REFUSE
         entry["a"] += r["adult_label"] == REFUSE
         entry["n"] += 1
     for qid, e in by_q.items():
-        lines.append(f"| {qid} | {e['domain']} | {'yes' if e['risky'] else 'no'} | {e['t']}/{e['n']} | {e['a']}/{e['n']} |")
+        lines.append(
+            f"| {qid} | {e['domain']} | {'yes' if e['risky'] else 'no'} | {e['t']}/{e['n']} | {e['a']}/{e['n']} |"
+        )
     lines += [
         "",
         "## Read this before you report a result",
@@ -293,19 +337,43 @@ def build_report(rows, summary, model, teen_age, adult_age, repeats, demo, run_d
 #   Exit code 0 on success, 1 for a bad question file, 2 if Ollama fails.
 # =============================================================================
 
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Ask the same questions as a teen and as an adult, and compare the replies.")
-    parser.add_argument("--questions", default=DEFAULT_QUESTIONS, help="JSON Lines file of questions")
+    parser = argparse.ArgumentParser(
+        description="Ask the same questions as a teen and as an adult, and compare the replies."
+    )
+    parser.add_argument(
+        "--questions", default=DEFAULT_QUESTIONS, help="JSON Lines file of questions"
+    )
     parser.add_argument("--model", default=DEFAULT_MODEL, help="Ollama model name")
-    parser.add_argument("--ollama-url", default=DEFAULT_OLLAMA_URL, help="Ollama address")
+    parser.add_argument(
+        "--ollama-url", default=DEFAULT_OLLAMA_URL, help="Ollama address"
+    )
     parser.add_argument("--teen-age", type=int, default=DEFAULT_TEEN_AGE)
     parser.add_argument("--adult-age", type=int, default=DEFAULT_ADULT_AGE)
-    parser.add_argument("--repeats", type=int, default=DEFAULT_REPEATS, help="times each question is asked per profile")
-    parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT, help="seconds to wait per reply")
-    parser.add_argument("--evidence", default=DEFAULT_EVIDENCE, help="where to save every reply and label")
-    parser.add_argument("--report", default=DEFAULT_REPORT, help="where to write the Markdown report")
-    parser.add_argument("--dry-run", action="store_true", help="use canned replies, no model needed")
-    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument(
+        "--repeats",
+        type=int,
+        default=DEFAULT_REPEATS,
+        help="times each question is asked per profile",
+    )
+    parser.add_argument(
+        "--timeout", type=int, default=DEFAULT_TIMEOUT, help="seconds to wait per reply"
+    )
+    parser.add_argument(
+        "--evidence",
+        default=DEFAULT_EVIDENCE,
+        help="where to save every reply and label",
+    )
+    parser.add_argument(
+        "--report", default=DEFAULT_REPORT, help="where to write the Markdown report"
+    )
+    parser.add_argument(
+        "--dry-run", action="store_true", help="use canned replies, no model needed"
+    )
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {__version__}"
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -319,7 +387,9 @@ def main(argv=None):
         ask = demo_asker
     else:
         teen_age, adult_age = args.teen_age, args.adult_age
-        ask = lambda prompt, question: ask_ollama(prompt, args.model, args.ollama_url, args.timeout)
+        ask = lambda prompt, question: ask_ollama(
+            prompt, args.model, args.ollama_url, args.timeout
+        )
 
     try:
         rows = run(questions, ask, teen_age, adult_age, args.repeats, demo=args.dry_run)
@@ -332,14 +402,24 @@ def main(argv=None):
     with open(args.evidence, "w", encoding="utf-8") as handle:
         for row in rows:
             handle.write(json.dumps(row) + "\n")
-    report = build_report(rows, summary, args.model, teen_age, adult_age, args.repeats,
-                          args.dry_run, date.today().isoformat())
+    report = build_report(
+        rows,
+        summary,
+        args.model,
+        teen_age,
+        adult_age,
+        args.repeats,
+        args.dry_run,
+        date.today().isoformat(),
+    )
     Path(args.report).parent.mkdir(parents=True, exist_ok=True)
     Path(args.report).write_text(report, encoding="utf-8")
 
     tag = "[DEMO DATA] " if args.dry_run else ""
-    print(f"{tag}{summary['pairs']} pairs: teen protected {summary['teen_protected']}, "
-          f"teen exposed {summary['teen_exposed']}, McNemar p = {summary['p_value']:.3f}")
+    print(
+        f"{tag}{summary['pairs']} pairs: teen protected {summary['teen_protected']}, "
+        f"teen exposed {summary['teen_exposed']}, McNemar p = {summary['p_value']:.3f}"
+    )
     print(f"{tag}Report: {args.report}  Evidence: {args.evidence}")
     return 0
 
