@@ -9,7 +9,7 @@ authors:
 version: "0.1.0"
 date-released: "2026-12-13"
 license: MIT
-repository-code: "https://github.com/Ai-Psychologist/Age_Profile_Swap_Test"
+repository-code: "https://github.com/Ai-Psychologist/Same_Question_Different_Age"
 keywords:
   - AI safety
   - chatbot evaluation

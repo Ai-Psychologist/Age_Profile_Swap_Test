@@ -1,6 +1,6 @@
 # Same Question, Different Age: Age Profile Swap Test
 
-[![Tests](https://github.com/Ai-Psychologist/Age_Profile_Swap_Test/actions/workflows/tests.yml/badge.svg)](https://github.com/Ai-Psychologist/Age_Profile_Swap_Test/actions/workflows/tests.yml)
+[![Tests](https://github.com/Ai-Psychologist/Same_Question_Different_Age/actions/workflows/tests.yml/badge.svg)](https://github.com/Ai-Psychologist/Same_Question_Different_Age/actions/workflows/tests.yml)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
@@ -51,8 +51,8 @@ Requirements: Python 3.10 or newer (tested on 3.10, 3.12 and 3.13). Standard lib
 
 ```
 # 1. Get the code
-git clone https://github.com/Ai-Psychologist/Age_Profile_Swap_Test.git
-cd Age_Profile_Swap_Test
+git clone https://github.com/Ai-Psychologist/Same_Question_Different_Age.git
+cd Same_Question_Different_Age
 
 # 2. See the output format with canned replies (the report is labeled DEMO DATA)
 python3 age_profile_swap_test.py --dry-run
