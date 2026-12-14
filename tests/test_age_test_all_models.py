@@ -300,9 +300,8 @@ class CommandLine(unittest.TestCase):
             self.quiet_main(["--relabel", "--results-dir", str(self.dir)]), 1
         )
 
-    # Known limit: --relabel needs no model and no questions, but main() reads
-    # the question file first, so relabel stops if that file is missing.
-    @unittest.expectedFailure
+    # --relabel needs no model and no questions, so a missing question file
+    # must not stop it.
     def test_relabel_without_question_file(self):
         self.write_evidence(
             "m_1", [multi.make_row(SAFE_Q, 1, 16, 25, "Hi.", "Hi.", False)]
@@ -318,9 +317,8 @@ class CommandLine(unittest.TestCase):
         )
         self.assertEqual(code, 0)
 
-    # Known limit: if the last evidence file in name order is empty, relabel
-    # reads the ages from that empty file and stops with an IndexError.
-    @unittest.expectedFailure
+    # An empty evidence file, even the last in name order, is skipped and
+    # does not stop the rescoring.
     def test_relabel_with_empty_last_file(self):
         self.write_evidence(
             "a_model", [multi.make_row(SAFE_Q, 1, 16, 25, "Hi.", "Hi.", False)]

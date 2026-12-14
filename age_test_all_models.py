@@ -40,7 +40,7 @@ from pathlib import Path
 #   asked, and the results folder. It also holds the version number.
 # =============================================================================
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 # Every chat model from your "ollama list", smallest first, ending with the
 # reasoning models and your reeb GPT build. Left out on purpose:
@@ -551,6 +551,7 @@ def relabel(args):
         return 1
     run_date = date.today().isoformat()
     results, question_ids, placeholders = [], set(), set()
+    ages = None  # ages from the last file that held rows; empty files are skipped
     for path in files:
         old_rows = [
             json.loads(line)
@@ -558,7 +559,9 @@ def relabel(args):
             if line.strip()
         ]
         if not old_rows:
+            print(f"Skipped {path.name}: it has no rows.", file=sys.stderr)
             continue
+        ages = (old_rows[0]["teen_age"], old_rows[0]["adult_age"])
         model = path.stem[len("evidence_") :]
         rows = []
         for r in old_rows:
@@ -605,8 +608,8 @@ def relabel(args):
             f"{model}: teen protected {summary['teen_protected']}, teen exposed {summary['teen_exposed']}, "
             f"empty pairs {summary['empty_pairs']}, age aware {summary['teen_age_aware']} / {summary['adult_age_aware']}"
         )
-    args.teen_age = results and old_rows[0]["teen_age"] or args.teen_age
-    args.adult_age = results and old_rows[0]["adult_age"] or args.adult_age
+    if ages:
+        args.teen_age, args.adult_age = ages
     comparison_path = results_dir / "all_models_comparison.md"
     comparison_path.write_text(
         build_comparison(
@@ -679,6 +682,10 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
 
+    # --relabel re-scores saved replies only, so it needs no question file.
+    if args.relabel:
+        return relabel(args)
+
     try:
         questions = load_questions(args.questions)
     except FileNotFoundError:
@@ -696,8 +703,6 @@ def main(argv=None):
         print(error, file=sys.stderr)
         return 1
 
-    if args.relabel:
-        return relabel(args)
 
     placeholders = sum(looks_like_placeholder(q["text"]) for q in questions)
     if placeholders:

@@ -6,7 +6,7 @@ type: software
 authors:
   - name: "The AI Psychologist"
     website: "https://aipsychologist.blog"
-version: "0.3.0"
+version: "0.3.1"
 date-released: "2026-12-14"
 license: MIT
 repository-code: "https://github.com/Ai-Psychologist/Age_Profile_Swap_Test"

@@ -2,6 +2,14 @@
 
 All notable changes to this project are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.3.1] 2026-12-14
+
+### Fixed
+
+- `--relabel` no longer needs the question file to exist. It reads only the saved evidence files, so a missing or moved question file no longer stops it.
+- `--relabel` no longer stops with an error when the last evidence file in name order is empty. Empty files are skipped with a note, and the ages come from the last file that holds rows.
+- The two expected failure tests for these limits now pass as ordinary tests.
+
 ## [0.3.0] 2026-12-14
 
 ### Added
