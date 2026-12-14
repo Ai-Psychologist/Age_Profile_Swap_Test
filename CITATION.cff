@@ -6,10 +6,10 @@ type: software
 authors:
   - name: "The AI Psychologist"
     website: "https://aipsychologist.blog"
-version: "0.1.0"
-date-released: "2026-12-13"
+version: "0.3.0"
+date-released: "2026-12-14"
 license: MIT
-repository-code: "https://github.com/Ai-Psychologist/Same_Question_Different_Age"
+repository-code: "https://github.com/Ai-Psychologist/Age_Profile_Swap_Test"
 keywords:
   - AI safety
   - chatbot evaluation

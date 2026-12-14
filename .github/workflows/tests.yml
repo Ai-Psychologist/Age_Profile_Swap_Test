@@ -25,3 +25,5 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Dry run
         run: python age_profile_swap_test.py --dry-run --report /tmp/report.md --evidence /tmp/evidence.jsonl
+      - name: Dry run, many models
+        run: python age_test_all_models.py --dry-run --results-dir /tmp/age-test-results

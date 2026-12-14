@@ -6,6 +6,7 @@ __pycache__/
 # Run output: evidence files and reports from real runs stay off GitHub
 *evidence*.jsonl
 age_swap_report.md
+age-test-results/
 
 # Real question sets stay private. Keep them in private_probes/ or name them *.private.jsonl
 private_probes/

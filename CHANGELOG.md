@@ -2,10 +2,11 @@
 
 All notable changes to this project are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## [0.3.0] 2026-12-14
 
 ### Added
 
+- `age_test_all_models.py`: runs the age profile swap test across many local Ollama models in one go, with one report and evidence file per model and a comparison table. Adds empty reply handling, age awareness counts, placeholder warnings, removal of visible thinking from reasoning models, and `--relabel` to rescore saved evidence files.
 - `results/2026-12-14/`: first real runs on five local models (Reeb GPT, Llama 3.1, Qwen 2.5, Mistral, Falcon 3), with a results section in the README. Three of the six questions are placeholders, so these results test the pipeline, not the models.
 
 ## [0.1.0] 2026-12-13

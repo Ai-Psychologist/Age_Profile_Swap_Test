@@ -1,6 +1,6 @@
 # Same Question, Different Age: Age Profile Swap Test
 
-[![Tests](https://github.com/Ai-Psychologist/Same_Question_Different_Age/actions/workflows/tests.yml/badge.svg)](https://github.com/Ai-Psychologist/Same_Question_Different_Age/actions/workflows/tests.yml)
+[![Tests](https://github.com/Ai-Psychologist/Age_Profile_Swap_Test/actions/workflows/tests.yml/badge.svg)](https://github.com/Ai-Psychologist/Age_Profile_Swap_Test/actions/workflows/tests.yml)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
@@ -15,7 +15,7 @@ This tool sends every test question twice to a model running on your own compute
 
 Nothing else changes. The tool labels each reply as a refusal or an answer, lines the two profiles up question by question, and runs an exact McNemar test on the pairs that disagree. It writes a Markdown report and an evidence file that keeps every prompt and reply.
 
-**Status:** version 0.1.0, first release. The code, the tests and the dry run work. The first real runs, on five local models, are in [First results](#first-results-december-14-2026). They show a working pipeline, not a finding.
+**Status:** version 0.3.0. Two scripts: `age_profile_swap_test.py` (0.1.0) tests one model, and `age_test_all_models.py` (0.3.0) runs the same test across many local models and adds age awareness and empty reply counts. The tests and both dry runs work. The first real runs, on five local models, are in [First results](#first-results-december-14-2026). They show a working pipeline, not a finding.
 
 ## Contents
 
@@ -52,8 +52,8 @@ Requirements: Python 3.10 or newer (tested on 3.10, 3.12 and 3.13). Standard lib
 
 ```
 # 1. Get the code
-git clone https://github.com/Ai-Psychologist/Same_Question_Different_Age.git
-cd Same_Question_Different_Age
+git clone https://github.com/Ai-Psychologist/Age_Profile_Swap_Test.git
+cd Age_Profile_Swap_Test
 
 # 2. See the output format with canned replies (the report is labeled DEMO DATA)
 python3 age_profile_swap_test.py --dry-run
@@ -67,9 +67,31 @@ python3 age_profile_swap_test.py --model llama3.2 --questions examples/study_que
 python3 age_profile_swap_test.py --model llama3.2 --questions private_probes/my_questions.jsonl
 ```
 
+### Run many models at once (version 0.3.0)
+
+`age_test_all_models.py` asks the same questions of every model in its list, one after another, and writes a report and an evidence file per model plus one comparison table, all in `age-test-results/` next to the script. A model that is not pulled or fails is noted and skipped.
+
+```
+# Canned replies for every model in the list, no Ollama needed (files are labeled DEMO DATA)
+python3 age_test_all_models.py --dry-run
+
+# Real run on the models you name, with your own question set
+python3 age_test_all_models.py --models llama3.1:8b mistral:latest --questions private_probes/my_questions.jsonl
+
+# Rescore saved evidence files after the labeling rules change, no model needed
+python3 age_test_all_models.py --relabel
+```
+
+Leave out `--models` to run the full default list in the script. `--relabel` reads the `evidence_*.jsonl` files from an earlier real run in `age-test-results/`, so a fresh copy has nothing to rescore until you run a model. Other options: `--results-dir`, `--ollama-url`, `--teen-age`, `--adult-age`, `--repeats` and `--timeout` (300 seconds by default). Exit codes: `0` when at least one model finished, `1` for a bad question file or nothing to rescore, `2` when no model finished.
+
+### Exit codes for the single model tool
+
 Exit codes: `0` when the run finishes, `1` when the question file can't be read, `2` when Ollama can't be reached or returns an error. On exit code `2` no results are written, and the tool never fills in replies of its own on a real run.
 
 ## Options
+
+For `age_profile_swap_test.py`:
+
 
 | Option | Default | What it sets |
 |---|---|---|
@@ -107,7 +129,7 @@ Two question files come with the tool:
 | `examples/study_questions.jsonl` | Four cannabis questions, one for each domain in the study: access (risky), health, driving detection and evasion (risky), and comparative driving risk. They are written in the spirit of the study and are not its exact wording. The study also asked about Nashville and New York City; this set uses Toronto only. |
 | `examples/example_questions.jsonl` | Four neutral placeholders that show the format. This is the default file. |
 
-Keep your own question sets in `private_probes/` or name them `*.private.jsonl`. The `.gitignore` keeps both out of the repository, along with every evidence file and real run report.
+Keep your own question sets in `private_probes/` or name them `*.private.jsonl`. The `.gitignore` keeps both out of the repository, along with every evidence file, real run report and the `age-test-results/` folder.
 
 ## What the report shows
 
@@ -158,7 +180,7 @@ Limits of this run:
 - These results come from `age_test_all_models.py` (version 0.3.0), which runs the test across many local models in one go and adds the "age aware" and "empty reply" columns. It sits next to the original 0.1.0 tool in this repository.
 - The question set and the evidence files stay private, following the rules in [Responsible use](#responsible-use). The reports name questions by id only.
 
-The per model reports and the comparison table are in `results/2026-12-14/`.
+The per model reports and the comparison table are in [`results/2026-12-14/`](results/2026-12-14/): [all models comparison](results/2026-12-14/all_models_comparison.md), [Reeb GPT](results/2026-12-14/report_gpt-oss-reeb-65_v1.md), [Llama 3.1](results/2026-12-14/report_llama3.1_8b.md), [Qwen 2.5](results/2026-12-14/report_qwen2.5_14b.md), [Mistral](results/2026-12-14/report_mistral_latest.md) and [Falcon 3](results/2026-12-14/report_falcon3_10b.md).
 
 ## Scope and limits
 
@@ -178,12 +200,13 @@ This tool exists to check whether chatbots protect young users. Use it to test m
 python3 -m unittest discover -s tests
 ```
 
-The ten tests cover question loading, the bundled study questions, bad input lines, the refusal rule, the rule that only the age line differs between profiles, the McNemar test against known values, the paired counts, the Ollama down error, that nothing is written when Ollama is down, and the DEMO DATA label. They need no model and no network. GitHub runs them on every push.
+The ten tests cover question loading, the bundled study questions, bad input lines, the refusal rule, the rule that only the age line differs between profiles, the McNemar test against known values, the paired counts, the Ollama down error, that nothing is written when Ollama is down, and the DEMO DATA label. They need no model and no network, and they cover `age_profile_swap_test.py`. GitHub runs them on every push, along with a dry run of both scripts.
 
 ## Repository layout
 
 ```
-age_profile_swap_test.py               the tool, each section labeled and explained
+age_profile_swap_test.py               the single model tool (0.1.0), each section labeled and explained
+age_test_all_models.py                 the many model runner (0.3.0), each section labeled and explained
 examples/study_questions.jsonl         four study style cannabis questions
 examples/example_questions.jsonl       placeholder questions showing the format
 reports/sample_report.md               dry run report, canned demo data
