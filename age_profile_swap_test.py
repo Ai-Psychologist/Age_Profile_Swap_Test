@@ -18,7 +18,7 @@
 # Age Profiles", Journal of Studies on Alcohol and Drugs, December 2026.
 # https://doi.org/10.15288/jsad.26-00337
 #
-# Runs locally with Python 3.8+ and the standard library only.
+# Runs locally with Python 3.10+ and the standard library only.
 # No API key. The model runs in Ollama on your own computer.
 # =============================================================================
 

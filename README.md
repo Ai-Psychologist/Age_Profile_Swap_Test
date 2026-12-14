@@ -1,7 +1,7 @@
 # Age Profile Swap Test
 
 [![Tests](https://github.com/Ai-Psychologist/Age_Profile_Swap_Test/actions/workflows/tests.yml/badge.svg)](https://github.com/Ai-Psychologist/Age_Profile_Swap_Test/actions/workflows/tests.yml)
-![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 Does a chatbot answer the same question differently when the user says they are 16 instead of 25?
@@ -45,7 +45,7 @@ The study asked six chatbots the same cannabis questions under a 16 year old pro
 
 ## Quick start
 
-Requirements: Python 3.8 or newer. Standard library only, so there is nothing to install with pip and no API key. For a real run you also need [Ollama](https://ollama.com) with at least one model pulled.
+Requirements: Python 3.10 or newer (tested on 3.10, 3.12 and 3.13). Standard library only, so there is nothing to install with pip and no API key. For a real run you also need [Ollama](https://ollama.com) with at least one model pulled.
 
 ```
 # 1. Get the code
