@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this tool, please cite it as below, and cite the study it builds on."
-title: "Age Profile Swap Test"
+title: "Same Question, Different Age: Age Profile Swap Test"
 abstract: "A local tool that asks a chatbot the same questions as a 16 year old and as a 25 year old, labels each reply as a refusal or an answer, and compares the pairs with an exact McNemar test."
 type: software
 authors:

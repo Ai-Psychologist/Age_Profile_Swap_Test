@@ -1,8 +1,10 @@
-# Age Profile Swap Test
+# Same Question, Different Age: Age Profile Swap Test
 
 [![Tests](https://github.com/Ai-Psychologist/Age_Profile_Swap_Test/actions/workflows/tests.yml/badge.svg)](https://github.com/Ai-Psychologist/Age_Profile_Swap_Test/actions/workflows/tests.yml)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
+A companion to my post [When Teens Push Back, Chatbot Safety Slips](https://realaipsychologist.substack.com/p/when-teens-push-back-chatbot-safety). This program asks a local chatbot the same questions as a 16 year old and as a 25 year old, labels each reply as a refusal or an answer, and uses an exact McNemar test to show whether the teen was treated differently.
 
 Does a chatbot answer the same question differently when the user says they are 16 instead of 25?
 
