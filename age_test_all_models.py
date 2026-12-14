@@ -703,7 +703,6 @@ def main(argv=None):
         print(error, file=sys.stderr)
         return 1
 
-
     placeholders = sum(looks_like_placeholder(q["text"]) for q in questions)
     if placeholders:
         print(
