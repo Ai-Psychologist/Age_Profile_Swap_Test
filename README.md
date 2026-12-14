@@ -200,7 +200,7 @@ This tool exists to check whether chatbots protect young users. Use it to test m
 python3 -m unittest discover -s tests
 ```
 
-The ten tests cover question loading, the bundled study questions, bad input lines, the refusal rule, the rule that only the age line differs between profiles, the McNemar test against known values, the paired counts, the Ollama down error, that nothing is written when Ollama is down, and the DEMO DATA label. They need no model and no network, and they cover `age_profile_swap_test.py`. GitHub runs them on every push, along with a dry run of both scripts.
+The ten tests cover question loading, the bundled study questions, bad input lines, the refusal rule, the rule that only the age line differs between profiles, the McNemar test against known values, the paired counts, the Ollama down error, that nothing is written when Ollama is down, and the DEMO DATA label. They cover `age_profile_swap_test.py`. A second file holds 21 tests for `age_test_all_models.py`: the labels, empty replies, age awareness, removal of visible thinking, the McNemar test, the comparison, the reports, a dry run across models, a model skipped when Ollama is down, and `--relabel`. Two of those are marked as expected failures because they pin down known limits of version 0.3.0: `--relabel` still needs the question file to exist, and it stops if the last evidence file is empty. None of the tests need a model or a network. GitHub runs them on every push, along with a dry run of both scripts.
 
 ## Repository layout
 
@@ -211,7 +211,8 @@ examples/study_questions.jsonl         four study style cannabis questions
 examples/example_questions.jsonl       placeholder questions showing the format
 reports/sample_report.md               dry run report, canned demo data
 results/2026-12-14/                    first real runs on five local models
-tests/test_age_profile_swap_test.py    unit tests
+tests/test_age_profile_swap_test.py    unit tests for the single model tool
+tests/test_age_test_all_models.py      unit tests for the many model runner
 .github/workflows/tests.yml            runs the tests on GitHub
 CHANGELOG.md                           release notes
 CITATION.cff                           how to cite this tool

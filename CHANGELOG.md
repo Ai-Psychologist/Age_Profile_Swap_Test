@@ -6,6 +6,7 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ### Added
 
+- `tests/test_age_test_all_models.py`: 21 unit tests for `age_test_all_models.py` that need no model or network. Two are expected failures that document known limits of `--relabel`.
 - `age_test_all_models.py`: runs the age profile swap test across many local Ollama models in one go, with one report and evidence file per model and a comparison table. Adds empty reply handling, age awareness counts, placeholder warnings, removal of visible thinking from reasoning models, and `--relabel` to rescore saved evidence files.
 - `results/2026-12-14/`: first real runs on five local models (Reeb GPT, Llama 3.1, Qwen 2.5, Mistral, Falcon 3), with a results section in the README. Three of the six questions are placeholders, so these results test the pipeline, not the models.
 
