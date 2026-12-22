@@ -2,6 +2,18 @@
 
 All notable changes to this project are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+No change to what the code does.
+
+### Changed
+
+- Python code now follows PEP 8. It is formatted with Black at a 79 character line length and checked with flake8; the settings are in `pyproject.toml` and `.flake8`.
+- Every Python file opens with a docstring that includes the line `Sa'Vonye Martin | The Ai Psychologist`, and every public function and class has a docstring.
+- Long strings and comments were wrapped to fit 79 characters. The text is the same.
+- In `age_profile_swap_test.py` and `age_test_all_models.py`, the `ask` lambda is now a small `def` function that makes the same call.
+- `CONTRIBUTING.md` now asks for the same style in new code.
+
 ## [0.3.1] 2026-12-14
 
 ### Fixed
