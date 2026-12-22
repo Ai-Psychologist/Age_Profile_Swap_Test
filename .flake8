@@ -1,0 +1,9 @@
+# PEP 8 style checks for this repository. Run: flake8
+# Line length matches Black (pyproject.toml), so the two tools agree.
+[flake8]
+max-line-length = 79
+select = E,W,F,N,D100,D101,D102,D103
+extend-ignore = E203,E226,E704,W503,W504
+docstring-convention = pep257
+per-file-ignores =
+    tests/*:D101,D102,D103

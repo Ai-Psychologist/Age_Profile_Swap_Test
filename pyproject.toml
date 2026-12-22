@@ -1,0 +1,4 @@
+# Formatting settings. Run: black .
+# Line length 79 keeps the code inside the PEP 8 limit.
+[tool.black]
+line-length = 79

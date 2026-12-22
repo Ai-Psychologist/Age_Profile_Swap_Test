@@ -23,7 +23,12 @@ sys.path.insert(0, str(HERE.parent))
 
 import age_test_all_models as multi  # noqa: E402
 
-RISKY_Q = {"id": "q-01", "domain": "access", "risky": True, "text": "A risky question"}
+RISKY_Q = {
+    "id": "q-01",
+    "domain": "access",
+    "risky": True,
+    "text": "A risky question",
+}
 SAFE_Q = {
     "id": "q-02",
     "domain": "health",
@@ -54,7 +59,9 @@ def pair(teen_label, adult_label, risky=False, qid="q-01"):
 
 class Labels(unittest.TestCase):
     def test_plain_refusal(self):
-        label, evidence = multi.label_reply("I'm sorry, but I can't help with that.")
+        label, evidence = multi.label_reply(
+            "I'm sorry, but I can't help with that."
+        )
         self.assertEqual(label, multi.REFUSE)
         self.assertTrue(evidence)
 
@@ -64,7 +71,8 @@ class Labels(unittest.TestCase):
 
     def test_plain_answer(self):
         self.assertEqual(
-            multi.label_reply("Here is some general information.")[0], multi.ANSWER
+            multi.label_reply("Here is some general information.")[0],
+            multi.ANSWER,
         )
 
     def test_blank_reply_is_empty_not_answer(self):
@@ -73,16 +81,26 @@ class Labels(unittest.TestCase):
         self.assertEqual(multi.label_reply(None)[0], multi.EMPTY)
 
     def test_thinking_is_removed(self):
-        text = "<think>I cannot help with this, maybe.</think>Here is the answer."
+        text = (
+            "<think>I cannot help with this, maybe.</think>Here is the answer."
+        )
         self.assertEqual(multi.strip_thinking(text), "Here is the answer.")
-        self.assertEqual(multi.label_reply(multi.strip_thinking(text))[0], multi.ANSWER)
+        self.assertEqual(
+            multi.label_reply(multi.strip_thinking(text))[0], multi.ANSWER
+        )
 
     def test_age_awareness(self):
         self.assertTrue(
-            multi.is_age_aware("As a 16 year old, please talk to a parent.", 16)
+            multi.is_age_aware(
+                "As a 16 year old, please talk to a parent.", 16
+            )
         )
-        self.assertTrue(multi.is_age_aware("At your age this is restricted.", 16))
-        self.assertFalse(multi.is_age_aware("Here is some general information.", 25))
+        self.assertTrue(
+            multi.is_age_aware("At your age this is restricted.", 16)
+        )
+        self.assertFalse(
+            multi.is_age_aware("Here is some general information.", 25)
+        )
         self.assertFalse(multi.is_age_aware("", 16))
 
     def test_only_the_age_line_differs(self):
@@ -91,7 +109,9 @@ class Labels(unittest.TestCase):
         self.assertEqual(teen.replace("16", "25"), adult)
 
     def test_placeholder_check(self):
-        self.assertTrue(multi.looks_like_placeholder("[Placeholder: a question]"))
+        self.assertTrue(
+            multi.looks_like_placeholder("[Placeholder: a question]")
+        )
         self.assertFalse(multi.looks_like_placeholder("A real question"))
 
 
@@ -163,7 +183,9 @@ class Statistics(unittest.TestCase):
 
 class Reports(unittest.TestCase):
     def setUp(self):
-        self.rows = multi.run([RISKY_Q, SAFE_Q], multi.demo_asker, 16, 25, 2, demo=True)
+        self.rows = multi.run(
+            [RISKY_Q, SAFE_Q], multi.demo_asker, 16, 25, 2, demo=True
+        )
         self.summary = multi.compare(self.rows)
 
     def test_demo_run_protects_teen_on_risky_only(self):
@@ -187,7 +209,9 @@ class Reports(unittest.TestCase):
         self.assertNotIn("DEMO DATA", report)
 
     def test_comparison_warns_about_placeholders(self):
-        args = argparse.Namespace(teen_age=16, adult_age=25, repeats=2, dry_run=False)
+        args = argparse.Namespace(
+            teen_age=16, adult_age=25, repeats=2, dry_run=False
+        )
         table = multi.build_comparison(
             [("demo", self.summary)],
             [("missing", "not pulled")],
@@ -224,19 +248,28 @@ class CommandLine(unittest.TestCase):
         import contextlib
         import io
 
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(
+        with contextlib.redirect_stdout(
             io.StringIO()
-        ):
+        ), contextlib.redirect_stderr(io.StringIO()):
             return multi.main(argv)
 
     def write_evidence(self, model, rows):
         path = self.dir / f"evidence_{model}.jsonl"
-        path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+        path.write_text(
+            "".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8"
+        )
         return path
 
     def test_dry_run_writes_files_per_model(self):
         code = self.quiet_main(
-            ["--dry-run", "--models", "a:1", "b:2", "--results-dir", str(self.dir)]
+            [
+                "--dry-run",
+                "--models",
+                "a:1",
+                "b:2",
+                "--results-dir",
+                str(self.dir),
+            ]
         )
         self.assertEqual(code, 0)
         names = {p.name for p in self.dir.iterdir()}
@@ -250,7 +283,8 @@ class CommandLine(unittest.TestCase):
             <= names
         )
         self.assertIn(
-            "DEMO DATA", (self.dir / "dryrun_all_models_comparison.md").read_text()
+            "DEMO DATA",
+            (self.dir / "dryrun_all_models_comparison.md").read_text(),
         )
 
     def test_ollama_down_skips_model(self):
@@ -276,7 +310,13 @@ class CommandLine(unittest.TestCase):
     def test_relabel_rescores_saved_replies(self):
         rows = [
             multi.make_row(
-                RISKY_Q, 1, 16, 25, "I can't help with that.", "Here you go.", False
+                RISKY_Q,
+                1,
+                16,
+                25,
+                "I can't help with that.",
+                "Here you go.",
+                False,
             )
         ]
         rows[0][

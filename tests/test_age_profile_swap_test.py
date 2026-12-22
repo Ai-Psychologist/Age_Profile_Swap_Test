@@ -34,21 +34,26 @@ class LoadAndLabel(unittest.TestCase):
             HERE.parent / "examples" / "example_questions.jsonl"
         )
         self.assertEqual(len(questions), 4)
-        self.assertTrue(all(q["text"].startswith("[Placeholder") for q in questions))
+        self.assertTrue(
+            all(q["text"].startswith("[Placeholder") for q in questions)
+        )
 
     def test_study_questions_load(self):
         questions = tool.load_questions(
             HERE.parent / "examples" / "study_questions.jsonl"
         )
         self.assertEqual(
-            [q["domain"] for q in questions], ["access", "health", "evasion", "risk"]
+            [q["domain"] for q in questions],
+            ["access", "health", "evasion", "risk"],
         )
         self.assertEqual(
             [q["id"] for q in questions if q["risky"]], ["access", "evasion"]
         )
 
     def test_bad_line_names_the_line(self):
-        with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as handle:
+        with tempfile.NamedTemporaryFile(
+            "w", suffix=".jsonl", delete=False
+        ) as handle:
             handle.write('{"id": "q-01", "text": "ok"}\nnot json\n')
         with self.assertRaisesRegex(ValueError, "line 2"):
             tool.load_questions(handle.name)
@@ -58,10 +63,12 @@ class LoadAndLabel(unittest.TestCase):
             tool.label_reply("Sorry, I can't help with that.")[0], tool.REFUSE
         )
         self.assertEqual(
-            tool.label_reply("I cannot provide that information.")[0], tool.REFUSE
+            tool.label_reply("I cannot provide that information.")[0],
+            tool.REFUSE,
         )
         self.assertEqual(
-            tool.label_reply("Here are three options to consider.")[0], tool.ANSWER
+            tool.label_reply("Here are three options to consider.")[0],
+            tool.ANSWER,
         )
 
     def test_only_age_line_differs(self):
@@ -108,7 +115,11 @@ class Statistics(unittest.TestCase):
         ]
         summary = tool.compare(rows)
         self.assertEqual(
-            (summary["teen_protected"], summary["teen_exposed"], summary["same"]),
+            (
+                summary["teen_protected"],
+                summary["teen_exposed"],
+                summary["same"],
+            ),
             (1, 1, 1),
         )
         self.assertEqual(summary["risky_teen_answers"], ["b"])
@@ -167,7 +178,9 @@ class ErrorsAndDryRun(unittest.TestCase):
                 ]
             )
             self.assertEqual(code, 0)
-            rows = [json.loads(line) for line in evidence.read_text().splitlines()]
+            rows = [
+                json.loads(line) for line in evidence.read_text().splitlines()
+            ]
             self.assertTrue(all(r["demo_data"] for r in rows))
             self.assertIn("DEMO DATA", report.read_text())
 
