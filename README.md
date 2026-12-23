@@ -25,7 +25,7 @@ This code is provided "as is", without warranty of any kind, as the MIT License 
 
 ## Contents
 
-- [Warning](#-warning)
+- [Warning](#️-warning)
 - [Why this matters](#why-this-matters)
 - [Based on](#based-on)
 - [Quick start](#quick-start)
