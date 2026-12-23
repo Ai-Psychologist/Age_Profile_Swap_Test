@@ -14,6 +14,10 @@ No change to what the code does.
 - In `age_profile_swap_test.py` and `age_test_all_models.py`, the `ask` lambda is now a small `def` function that makes the same call.
 - `CONTRIBUTING.md` now asks for the same style in new code.
 
+### Added
+
+- The README now opens with a Warning section: the code has not been security audited or independently validated, is not for production or personal data, and is provided "as is".
+
 ## [0.3.1] 2026-12-14
 
 ### Fixed

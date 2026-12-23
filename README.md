@@ -17,8 +17,15 @@ Nothing else changes. The tool labels each reply as a refusal or an answer, line
 
 **Status:** version 0.3.1. Two scripts: `age_profile_swap_test.py` (0.1.0) tests one model, and `age_test_all_models.py` (0.3.1) runs the same test across many local models and adds age awareness and empty reply counts. The tests and both dry runs work. The first real runs, on five local models, are in [First results](#first-results-december-14-2026). They show a working pipeline, not a finding.
 
+## ⚠️ Warning
+
+Age Profile Swap Test has not been security audited or independently validated. It is research and demonstration code for testing the claims in the cited source. Do not use it in production, on sensitive or personal data, or as the sole basis for a safety, fairness or compliance decision.
+
+This code is provided "as is", without warranty of any kind, as the MIT License states. You are free to take it, improve its security and features, and use it, but you are responsible for reviewing and testing your own version before you rely on it.
+
 ## Contents
 
+- [Warning](#-warning)
 - [Why this matters](#why-this-matters)
 - [Based on](#based-on)
 - [Quick start](#quick-start)
